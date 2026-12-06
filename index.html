@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>QuickTools</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 40px;
+}
+textarea {
+  width: 90%;
+  max-width: 600px;
+  height: 200px;
+  padding: 15px;
+  border-radius: 12px;
+}
+</style>
+</head>
+<body>
+<h1>⚡ QuickTools</h1>
+<p>Compteur de mots et de caractères gratuit.</p>
+<textarea id="texte" placeholder="Écris ton texte..."
+oninput="compter()"></textarea>
+<p id="resultat">0 mot | 0 caractère</p>
+<script>
+function compter() {
+  const t = document.getElementById("texte").value;
+  const mots = t.trim() ? t.trim().split(/\s+/).length : 0;
+  document.getElementById("resultat").textContent =
+    mots + " mots | " + t.length + " caractères";
+}
+</script>
+</body>
+</html>
