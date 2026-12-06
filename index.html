@@ -1,39 +1,694 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>QuickTools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="20 outils gratuits pour le texte, le JSON, les QR codes et les calculs, directement dans votre navigateur.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>QuickTools 2.0</title>
 <style>
-body {
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 40px;
-}
-textarea {
-  width: 90%;
-  max-width: 600px;
-  height: 200px;
-  padding: 15px;
-  border-radius: 12px;
-}
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fb; --surface: #fff; --ink: #171931; --muted: #555b75;
+    --line: #dce0ee; --soft: #edeaff; --accent: #5038c5; --button: #5038c5;
+    --rail: #17182e; --rail-text: #e8e8f9; --error: #a52245;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111221; --surface: #1c1e32; --ink: #f5f4ff; --muted: #b6bbd4;
+    --line: #393d59; --soft: #2e2852; --accent: #c0afff; --button: #654be0;
+    --rail: #16172a; --rail-text: #edeaff; --error: #ff9db7;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid #9375ff; outline-offset: 3px; }
+  .layout { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+  aside { background: var(--rail); color: var(--rail-text); padding: 28px 17px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.04em; font-size: 1.15rem; padding: 0 7px; }
+  .mark, .icon { display: inline-grid; place-items: center; flex: none; border-radius: 12px; }
+  .mark { width: 36px; height: 36px; background: #ad97ff; color: #1f104d; font: 900 1.1rem system-ui; }
+  .version { color: #c8baff; font: 650 .7rem ui-monospace, monospace; letter-spacing: 0; }
+  nav { display: grid; gap: 7px; margin-top: 37px; }
+  nav button { display: flex; align-items: center; gap: 10px; text-align: start; color: inherit; border: 0; border-radius: 10px; background: transparent; padding: 10px 12px; font-size: .88rem; font-weight: 650; }
+  nav button:hover, nav button[aria-pressed="true"] { background: #332957; color: white; }
+  nav span { width: 22px; text-align: center; color: #d0c0ff; font: 700 1rem ui-monospace, monospace; }
+  .content { width: min(100%, 1200px); margin-inline: auto; padding: 20px clamp(16px, 4vw, 52px) 25px; min-width: 0; }
+  .top, .toolbar, .actions, .section-heading, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .top { justify-content: space-between; margin-bottom: 18px; }
+  .local { color: var(--muted); font-size: .82rem; font-weight: 650; }
+  .local::before { content: ''; display: inline-block; vertical-align: 1px; border-radius: 50%; width: 8px; height: 8px; background: #269469; margin-right: 7px; }
+  .button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 13px; border-radius: 10px; font-weight: 650; font-size: .86rem; }
+  .button:hover { border-color: var(--accent); }
+  .primary { background: var(--button); color: white; border-color: var(--button); }
+  .primary:hover { filter: brightness(1.13); }
+  .hero { border-radius: 24px; padding: clamp(24px, 5vw, 58px); color: #fff; overflow: hidden;
+    background: radial-gradient(ellipse at 92% 10%, #7652d6 0%, transparent 52%), linear-gradient(120deg, #221746, #43258b);
+    position: relative; isolation: isolate; }
+  .hero::after { content: ''; position: absolute; z-index: -1; width: 320px; height: 320px; border: 1px solid #ffffff25; border-radius: 70px; right: -85px; top: -125px; transform: rotate(30deg); box-shadow: 0 0 0 27px #ffffff12, 0 0 0 55px #ffffff0c, 0 0 0 83px #ffffff09; }
+  .hero p { color: #eee7ff; max-width: 490px; margin: 13px 0 21px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(2.15rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.065em; max-width: 660px; }
+  h2 { font-size: 1.4rem; letter-spacing: -.035em; }
+  .search { display: flex; align-items: center; gap: 10px; max-width: 445px; background: white; color: #25213d; padding: 0 13px; border-radius: 11px; }
+  .search input { min-width: 0; width: 100%; color: #25213d; color-scheme: light; border: 0; padding: 11px 0; background: white; }
+  .section-heading { justify-content: space-between; margin: 25px 0 12px; }
+  .count { color: var(--muted); font-size: .85rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 11px; }
+  .card { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+    text-align: start; padding: 13px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; min-height: 84px; }
+  .card:hover { border-color: var(--accent); background: var(--soft); }
+  .card strong, .card small { display: block; overflow-wrap: anywhere; }
+  .card strong { font-size: .9rem; }
+  .card small { font-size: .77rem; color: var(--muted); line-height: 1.35; margin-top: 3px; }
+  .icon { width: 38px; height: 38px; color: var(--accent); background: var(--soft); font: 750 .95rem ui-monospace, monospace; }
+  .arrow { color: var(--accent); font-size: 1rem; }
+  .panel { padding: clamp(16px, 4vw, 35px); border: 1px solid var(--line); background: var(--surface); border-radius: 22px; }
+  .panel h1 { font-size: clamp(1.7rem, 4vw, 2.65rem); margin: 18px 0 8px; }
+  .hint, .panel p { color: var(--muted); font-size: .91rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 14px; margin: 20px 0; }
+  .field { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: .91rem; font-weight: 650; }
+  .wide { grid-column: 1 / -1; }
+  .field input, .field select, .field textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--bg); padding: 9px 11px; }
+  textarea { resize: vertical; min-height: 122px; font-family: ui-monospace, monospace; font-weight: 400; }
+  .result { display: grid; justify-items: start; gap: 10px; margin-top: 19px; }
+  .result .field { width: 100%; }
+  .status { min-height: 1.5em; margin-top: 12px; overflow-wrap: anywhere; }
+  .status[data-error="true"] { color: var(--error); }
+  canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 10px; image-rendering: pixelated; }
+  .empty { color: var(--muted); padding-block: 20px; }
+  footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    aside { padding: 13px 16px; }
+    nav { display: flex; flex-wrap: wrap; margin-top: 10px; gap: 3px; }
+    nav button { min-height: 42px; padding: 6px 9px; }
+    .content { padding-top: 12px; }
+    .hero::after { opacity: .55; }
+  }
 </style>
 </head>
 <body>
-<h1>⚡ QuickTools</h1>
-<p>Compteur de mots et de caractères gratuit.</p>
-<textarea id="texte" placeholder="Écris ton texte..."
-oninput="compter()"></textarea>
-<p id="resultat">0 mot | 0 caractère</p>
+<div class="layout">
+  <aside>
+    <div class="brand"><span class="mark" aria-hidden="true">Q</span> QuickTools <span class="version">2.0</span></div>
+    <nav id="categories" aria-label="Catégories"></nav>
+  </aside>
+  <main class="content">
+    <header class="top">
+      <span class="local" data-label="local">Traitement local</span>
+      <div class="toolbar">
+        <button id="language" class="button" type="button" lang="en">English</button>
+        <button id="theme" class="button" type="button"></button>
+      </div>
+    </header>
+    <noscript>Activez JavaScript pour utiliser les outils. / Enable JavaScript to use the tools.</noscript>
+    <div id="catalog">
+      <section class="hero" aria-labelledby="headline">
+        <h1 id="headline" data-label="headline">Vos outils du quotidien.</h1>
+        <p data-label="intro">Texte, JSON, QR codes et calculs. Tout se passe dans votre navigateur.</p>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Rechercher un outil" placeholder="Rechercher un outil…"></label>
+      </section>
+      <section aria-labelledby="category-title">
+        <div class="section-heading"><h2 id="category-title"></h2><span id="count" class="count" role="status"></span></div>
+        <div id="cards" class="cards"></div>
+        <p id="empty" class="empty" data-label="empty" hidden>Aucun outil trouvé.</p>
+      </section>
+    </div>
+    <section id="workspace" class="panel" aria-labelledby="tool-title" hidden>
+      <button id="back" class="button" type="button" data-label="back"></button>
+      <h1 id="tool-title" tabindex="-1"></h1>
+      <p id="tool-description"></p>
+      <form id="tool-form">
+        <div id="fields" class="fields"></div>
+        <div class="actions">
+          <button id="run" class="button primary" type="submit" data-label="run"></button>
+          <button id="reset" class="button" type="button" data-label="reset"></button>
+        </div>
+      </form>
+      <div id="result" class="result" hidden>
+        <label class="field"><span data-label="result"></span><textarea id="output" readonly spellcheck="false"></textarea></label>
+        <button id="copy" class="button" type="button" data-label="copy"></button>
+      </div>
+      <div id="qr-result" class="result" hidden>
+        <canvas id="qr-canvas" role="img"></canvas>
+        <button id="download" class="button" type="button" data-label="download"></button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <footer><span data-label="privacy">Sans compte, sans collecte par QuickTools.</span></footer>
+  </main>
+</div>
 <script>
-function compter() {
-  const t = document.getElementById("texte").value;
-  const mots = t.trim() ? t.trim().split(/\s+/).length : 0;
-  document.getElementById("resultat").textContent =
-    mots + " mots | " + t.length + " caractères";
+'use strict';
+
+const words = {
+  local: ['Traitement local', 'Runs locally'],
+  headline: ['Vos outils du quotidien.', 'Tools for everyday tasks.'],
+  intro: ['Texte, JSON, QR codes et calculs. Tout se passe dans votre navigateur.', 'Text, JSON, QR codes and calculators. Everything runs in your browser.'],
+  search: ['Rechercher un outil', 'Search for a tool'],
+  empty: ['Aucun outil trouvé.', 'No tools found.'],
+  categories: ['Catégories', 'Categories'],
+  back: ['← Retour aux outils', '← Back to tools'],
+  run: ['Exécuter', 'Run'],
+  reset: ['Effacer', 'Clear'],
+  result: ['Résultat', 'Result'],
+  copy: ['Copier', 'Copy'],
+  download: ['Télécharger le PNG', 'Download PNG'],
+  privacy: ['Sans compte, sans collecte par QuickTools.', 'No account or data collection by QuickTools.'],
+  light: ['☀ Thème clair', '☀ Light theme'],
+  dark: ['☾ Thème sombre', '☾ Dark theme'],
+  done: ['Résultat prêt.', 'Result ready.'],
+  copied: ['Résultat copié.', 'Result copied.'],
+  manual: ['Résultat sélectionné. Copiez-le avec Ctrl+C ou ⌘C.', 'Result selected. Copy it with Ctrl+C or ⌘C.'],
+  invalid: ['Vérifiez les valeurs saisies.', 'Check the values you entered.'],
+  overflow: ['Résultat hors limites.', 'Result is out of range.'],
+  missing: ['Saisissez une valeur dans chaque champ obligatoire.', 'Enter a value in each required field.'],
+  jsonError: ['JSON invalide. Vérifiez les guillemets, virgules et accolades.', 'Invalid JSON. Check quotes, commas and braces.'],
+  jsonDepth: ['L’indentation est limitée à 200 niveaux. Le JSON peut être compacté ou validé.', 'Formatting supports up to 200 levels. You can still minify or validate the JSON.'],
+  base64Error: ['Base64 invalide ou contenu non UTF-8.', 'Invalid Base64 or non-UTF-8 content.'],
+  urlError: ['Composant URL invalide.', 'Invalid URL component.'],
+  qrLimit: ['Saisissez entre 1 et 105 octets UTF-8.', 'Enter between 1 and 105 UTF-8 bytes.'],
+  qrImage: ['QR code généré', 'Generated QR code']
+};
+const categories = [
+  ['all', '▦', ['Tous les outils', 'All tools']],
+  ['text', 'Aa', ['Texte', 'Text']],
+  ['data', '{}', ['Données', 'Data']],
+  ['qr', '▩', ['QR code', 'QR code']],
+  ['calc', '±', ['Calculs', 'Calculators']]
+];
+let locale = 0;
+const tr = pair => pair[locale];
+const label = key => tr(words[key]);
+const textField = (title = ['Texte', 'Text']) => ['value', 'textarea', title];
+const option = (value, left, right = left) => [value, [left, right]];
+const selectField = (key, title, choices) => [key, 'select', title, choices];
+const numberField = (key, left, right) => [key, 'decimal', [left, right]];
+const mode = selectField('mode', ['Opération', 'Operation'], [option('encode', 'Encoder', 'Encode'), option('decode', 'Décoder', 'Decode')]);
+const from = ['De', 'From'];
+const to = ['Vers', 'To'];
+const amount = numberField('amount', 'Valeur', 'Value');
+const price = numberField('price', 'Montant', 'Amount');
+const percent = numberField('percent', 'Pourcentage (%)', 'Percentage (%)');
+const json = textField(['JSON', 'JSON']);
+const lengths = [
+  option('mm', 'Millimètres', 'Millimeters'), option('cm', 'Centimètres', 'Centimeters'),
+  option('m', 'Mètres', 'Meters'), option('km', 'Kilomètres', 'Kilometers'),
+  option('in', 'Pouces', 'Inches'), option('ft', 'Pieds', 'Feet'), option('mi', 'Miles')
+];
+const degrees = [option('C', '°C'), option('F', '°F'), option('K', 'K')];
+const tools = [
+  ['count', 'text', '#', ['Compteur de texte', 'Text counter'], ['Comptez les mots, caractères et lignes.', 'Count words, characters and lines.'], [textField()]],
+  ['case', 'text', 'Aa', ['Changer la casse', 'Change case'], ['Passez en majuscules ou minuscules.', 'Switch to uppercase or lowercase.'], [textField(), selectField('mode', ['Casse', 'Case'], [option('upper', 'Majuscules', 'Uppercase'), option('lower', 'Minuscules', 'Lowercase')])]],
+  ['clean', 'text', '≋', ['Nettoyer les espaces', 'Clean whitespace'], ['Réduisez les espaces et retirez les lignes vides.', 'Collapse spaces and remove empty lines.'], [textField()]],
+  ['sort', 'text', '↕', ['Trier les lignes', 'Sort lines'], ['Triez les lignes par ordre alphabétique.', 'Sort lines alphabetically.'], [textField(), selectField('mode', ['Ordre', 'Order'], [option('asc', 'Croissant', 'Ascending'), option('desc', 'Décroissant', 'Descending')])]],
+  ['unique', 'text', '≠', ['Supprimer les doublons', 'Remove duplicates'], ['Gardez la première occurrence de chaque ligne.', 'Keep the first occurrence of each line.'], [textField()]],
+  ['reverse', 'text', '↶', ['Inverser le texte', 'Reverse text'], ['Inversez les caractères, emoji compris.', 'Reverse characters, including emoji.'], [textField()]],
+  ['pretty', 'data', '{ }', ['Indenter le JSON', 'Format JSON'], ['Rendez votre JSON lisible avec deux espaces.', 'Make JSON readable with two-space indentation.'], [json]],
+  ['minify', 'data', '><', ['Compacter le JSON', 'Minify JSON'], ['Retirez les espaces hors des chaînes.', 'Remove whitespace outside strings.'], [json]],
+  ['validate', 'data', '✓', ['Valider le JSON', 'Validate JSON'], ['Vérifiez la syntaxe du document.', 'Check the syntax of your document.'], [json]],
+  ['base64', 'data', '64', ['Base64', 'Base64'], ['Encodez ou décodez du texte UTF-8.', 'Encode or decode UTF-8 text.'], [textField(), mode]],
+  ['url', 'data', '%', ['Encodage URL', 'URL encoding'], ['Encodez ou décodez un composant d’URL.', 'Encode or decode a URL component.'], [textField(), mode]],
+  ['uuid', 'data', 'ID', ['UUID v4', 'UUID v4'], ['Générez un identifiant aléatoire.', 'Generate a random identifier.'], []],
+  ['qr', 'qr', '▩', ['Générateur QR', 'QR generator'], ['Créez un PNG à partir de texte ou d’un lien. Maximum 105 octets UTF-8.', 'Create a PNG from text or a link. Maximum 105 UTF-8 bytes.'], [textField(['Texte ou lien', 'Text or link'])]],
+  ['percent', 'calc', '%', ['Pourcentage', 'Percentage'], ['Calculez un pourcentage d’une valeur.', 'Calculate a percentage of a value.'], [amount, percent]],
+  ['discount', 'calc', '−', ['Remise', 'Discount'], ['Trouvez le prix final et l’économie.', 'Find the final price and the savings.'], [price, percent]],
+  ['tip', 'calc', '÷', ['Pourboire et partage', 'Tip and split'], ['Calculez le total et la part par personne.', 'Calculate the total and share per person.'], [price, percent, numberField('people', 'Personnes', 'People')]],
+  ['length', 'calc', '↔', ['Distances', 'Length converter'], ['Convertissez les unités de longueur.', 'Convert units of length.'], [amount, selectField('from', from, lengths), selectField('to', to, lengths)]],
+  ['duration', 'calc', '◷', ['Durée', 'Duration'], ['Transformez des secondes en heures, minutes et secondes.', 'Turn seconds into hours, minutes and seconds.'], [numberField('amount', 'Secondes entières', 'Whole seconds')]],
+  ['temperature', 'calc', '°', ['Température', 'Temperature'], ['Convertissez °C, °F et K.', 'Convert °C, °F and K.'], [amount, selectField('from', from, degrees), selectField('to', to, degrees)]],
+  ['dates', 'calc', '· ·', ['Écart entre deux dates', 'Days between dates'], ['Comptez les jours calendaires entre deux dates.', 'Count the calendar days between two dates.'], [['start', 'date', ['Première date', 'First date']], ['end', 'date', ['Deuxième date', 'Second date']]]]
+];
+
+const utf8 = new TextEncoder();
+const localeCode = () => locale ? 'en' : 'fr';
+const formatNumber = value => {
+  if (!Number.isFinite(value)) throw new Error('overflow');
+  return new Intl.NumberFormat(localeCode(), {maximumSignificantDigits: 12}).format(value);
+};
+const lineArray = value => value ? value.split(/\r\n?|\n/) : [];
+function graphemes(value) {
+  if (!Intl.Segmenter) return Array.from(value);
+  return Array.from(new Intl.Segmenter(localeCode(), {granularity: 'grapheme'}).segment(value), part => part.segment);
 }
+function numeric(value) {
+  if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) throw new Error('invalid');
+  const parsed = Number(value.replace(',', '.'));
+  if (!Number.isFinite(parsed)) throw new Error('overflow');
+  return parsed;
+}
+function jsonResult(value, operation) {
+  try { JSON.parse(value); } catch { throw new Error('jsonError'); }
+  if (operation === 'validate') return tr(['JSON valide.', 'Valid JSON.']);
+  const tokens = value.match(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\]:,]|[^\s{}\[\]:,"]+/g);
+  if (operation === 'minify') return tokens.join('');
+  const parts = [];
+  let depth = 0;
+  const newline = () => '\n' + '  '.repeat(depth);
+  for (const [index, token] of tokens.entries()) {
+    const previous = tokens[index - 1];
+    const next = tokens[index + 1];
+    if (token === '}' || token === ']') {
+      depth--;
+      if (previous !== '{' && previous !== '[') parts.push(newline());
+    }
+    parts.push(token);
+    if (token === '{' || token === '[') {
+      depth++;
+      if (depth > 200) throw new Error('jsonDepth');
+      if (next !== '}' && next !== ']') parts.push(newline());
+    } else if (token === ',') parts.push(newline());
+    else if (token === ':') parts.push(' ');
+  }
+  return parts.join('');
+}
+function base64(value, operation) {
+  try {
+    if (operation === 'decode') {
+      const bytes = Uint8Array.from(atob(value), character => character.charCodeAt(0));
+      return new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes);
+    }
+    return btoa(Array.from(utf8.encode(value), byte => String.fromCharCode(byte)).join(''));
+  } catch { throw new Error('base64Error'); }
+}
+function uuid() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+function calculate(id, input) {
+  const {value = '', mode: operation} = input;
+  const number = key => numeric(input[key]);
+  const quantity = (left, right, value) => tr([left, right]) + ' · ' + formatNumber(value);
+  switch (id) {
+    case 'count': {
+      const matches = Intl.Segmenter
+        ? Array.from(new Intl.Segmenter(localeCode(), {granularity: 'word'}).segment(value)).filter(part => part.isWordLike)
+        : value.match(/[\p{L}\p{N}]+/gu) || [];
+      return [quantity('Mots', 'Words', matches.length), quantity('Caractères', 'Characters', graphemes(value).length), quantity('Lignes', 'Lines', lineArray(value).length)].join('\n');
+    }
+    case 'case': return operation === 'upper' ? value.toLocaleUpperCase(localeCode()) : value.toLocaleLowerCase(localeCode());
+    case 'clean': return lineArray(value).map(line => line.replace(/\s+/gu, ' ').trim()).filter(Boolean).join('\n');
+    case 'sort': {
+      const collator = new Intl.Collator(localeCode(), {numeric: true});
+      return lineArray(value).sort((left, right) => collator.compare(left, right) * (operation === 'desc' ? -1 : 1)).join('\n');
+    }
+    case 'unique': return [...new Set(lineArray(value))].join('\n');
+    case 'reverse': return graphemes(value).reverse().join('');
+    case 'pretty': case 'minify': case 'validate': return jsonResult(value, id);
+    case 'base64': return base64(value, operation);
+    case 'url':
+      try { return operation === 'encode' ? encodeURIComponent(value) : decodeURIComponent(value); }
+      catch { throw new Error('urlError'); }
+    case 'uuid': return uuid();
+    case 'qr': return qrMatrix(value);
+    case 'percent': return formatNumber(number('amount') * (number('percent') / 100));
+    case 'discount': {
+      const total = number('price');
+      const rate = number('percent');
+      if (total < 0 || rate < 0 || rate > 100) throw new Error('invalid');
+      const savings = total * (rate / 100);
+      return [quantity('Prix final', 'Final price', total - savings), quantity('Économie', 'Savings', savings)].join('\n');
+    }
+    case 'tip': {
+      const total = number('price');
+      const rate = number('percent');
+      const people = number('people');
+      if (total < 0 || rate < 0 || !Number.isSafeInteger(people) || people < 1) throw new Error('invalid');
+      const tip = total * (rate / 100);
+      return [quantity('Pourboire', 'Tip', tip), quantity('Total', 'Total', total + tip), quantity('Par personne', 'Per person', (total + tip) / people)].join('\n');
+    }
+    case 'length': {
+      const meters = {mm: .001, cm: .01, m: 1, km: 1000, in: .0254, ft: .3048, mi: 1609.344};
+      return formatNumber(number('amount') * (meters[input.from] / meters[input.to])) + ' ' + input.to;
+    }
+    case 'duration': {
+      const seconds = number('amount');
+      if (!Number.isSafeInteger(seconds) || seconds < 0) throw new Error('invalid');
+      return formatNumber(Math.floor(seconds / 3600)) + ' h ' + Math.floor(seconds % 3600 / 60) + ' min ' + seconds % 60 + ' s';
+    }
+    case 'temperature': {
+      const initial = number('amount');
+      const minimum = {C: -273.15, F: -459.67, K: 0};
+      if (initial < minimum[input.from]) throw new Error('invalid');
+      const celsius = initial === minimum[input.from] ? minimum.C : input.from === 'K' ? initial - 273.15 : input.from === 'F' ? (initial - 32) * (5 / 9) : initial;
+      const converted = input.from === input.to ? initial : input.to === 'K' ? celsius + 273.15 : input.to === 'F' ? celsius * (9 / 5) + 32 : celsius;
+      return formatNumber(converted) + ' ' + (input.to === 'K' ? 'K' : '°' + input.to);
+    }
+    case 'dates': {
+      const days = Math.abs(Date.parse(input.end) - Date.parse(input.start)) / 86400000;
+      return formatNumber(days) + ' ' + tr(days === 1 ? ['jour', 'day'] : ['jours', 'days']);
+    }
+  }
+  throw new Error('invalid');
+}
+
+function qrMultiply(left, right) {
+  let product = 0;
+  while (right) {
+    if (right & 1) product ^= left;
+    left = (left << 1) ^ ((left & 128) ? 0x11d : 0);
+    right >>>= 1;
+  }
+  return product;
+}
+function qrCorrection(data, degree) {
+  let polynomial = [1];
+  let root = 1;
+  for (let index = 0; index < degree; index++) {
+    const next = new Uint8Array(polynomial.length + 1);
+    polynomial.forEach((value, position) => {
+      next[position] ^= value;
+      next[position + 1] ^= qrMultiply(value, root);
+    });
+    polynomial = next;
+    root = qrMultiply(root, 2);
+  }
+  const remainder = new Uint8Array(data.length + degree);
+  remainder.set(data);
+  for (let index = 0; index < data.length; index++) {
+    const factor = remainder[index];
+    polynomial.forEach((value, offset) => {
+      remainder[index + offset] ^= qrMultiply(value, factor);
+    });
+  }
+  return remainder.slice(data.length);
+}
+function qrMatrix(value) {
+  const bytes = utf8.encode(value);
+  if (bytes.length < 1 || bytes.length > 105) throw new Error('qrLimit');
+  const data = [];
+  let bitLength = 0;
+  function append(number, width) {
+    for (let bit = width - 1; bit >= 0; bit--) {
+      const position = bitLength >>> 3;
+      data[position] = (data[position] || 0) | (((number >>> bit) & 1) << (7 - (bitLength & 7)));
+      bitLength++;
+    }
+  }
+  const dataWords = 108;
+  append(0b0111, 4);
+  append(26, 8);
+  append(0b0100, 4);
+  append(bytes.length, 8);
+  bytes.forEach(byte => append(byte, 8));
+  append(0, Math.min(4, dataWords * 8 - bitLength));
+  for (let pad = 0; data.length < dataWords; pad++) data.push(pad % 2 ? 0x11 : 0xec);
+  const codewords = [...data, ...qrCorrection(data, 26)];
+
+  const size = 37;
+  const matrix = Array.from({length: size}, () => Array(size).fill(null));
+  const set = (column, row, dark) => {
+    if (column >= 0 && row >= 0 && column < size && row < size) matrix[row][column] = dark;
+  };
+  for (let index = 0; index < size; index++) {
+    set(index, 6, index % 2 === 0);
+    set(6, index, index % 2 === 0);
+  }
+  for (const [centerX, centerY] of [[3, 3], [size - 4, 3], [3, size - 4], [30, 30]]) {
+    const alignment = centerX === 30 && centerY === 30;
+    const radius = alignment ? 2 : 4;
+    for (let deltaY = -radius; deltaY <= radius; deltaY++) {
+      for (let deltaX = -radius; deltaX <= radius; deltaX++) {
+        const distance = Math.max(Math.abs(deltaX), Math.abs(deltaY));
+        set(centerX + deltaX, centerY + deltaY, alignment ? distance !== 1 : distance !== 2 && distance !== 4);
+      }
+    }
+  }
+  const formatLevelLMaskZero = 0x77c4;
+  const format = bit => Boolean((formatLevelLMaskZero >>> bit) & 1);
+  for (let index = 0; index < 6; index++) set(8, index, format(index));
+  set(8, 7, format(6));
+  set(8, 8, format(7));
+  set(7, 8, format(8));
+  for (let index = 9; index < 15; index++) set(14 - index, 8, format(index));
+  for (let index = 0; index < 8; index++) set(size - 1 - index, 8, format(index));
+  for (let index = 8; index < 15; index++) set(8, size - 15 + index, format(index));
+  set(8, size - 8, true);
+
+  let bit = 0;
+  let upward = true;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right--;
+    for (let index = 0; index < size; index++) {
+      const row = upward ? size - 1 - index : index;
+      for (let column = right; column >= right - 1; column--) {
+        if (matrix[row][column] !== null) continue;
+        const dark = bit < codewords.length * 8 && Boolean((codewords[bit >>> 3] >>> (7 - (bit & 7))) & 1);
+        set(column, row, dark !== ((row + column) % 2 === 0));
+        bit++;
+      }
+    }
+    upward = !upward;
+  }
+  return matrix;
+}
+
+const byId = id => document.getElementById(id);
+function element(tag, properties = {}) {
+  return Object.assign(document.createElement(tag), properties);
+}
+function decorate(tag, className, value) {
+  const node = element(tag, {className, textContent: value});
+  node.setAttribute('aria-hidden', 'true');
+  return node;
+}
+function preference(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem('quicktools-' + key);
+    localStorage.setItem('quicktools-' + key, value);
+  } catch {
+    return null;
+  }
+}
+let theme = preference('theme');
+if (!['light', 'dark'].includes(theme)) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const browserLanguage = (navigator.language || 'fr').toLowerCase();
+locale = (preference('lang') || (browserLanguage.startsWith('en') ? 'en' : 'fr')) === 'en' ? 1 : 0;
+let category = 'all';
+let activeTool = null;
+let lastCard = null;
+let message = '';
+let error = false;
+let hasResult = false;
+const search = byId('search');
+const form = byId('tool-form');
+const output = byId('output');
+const canvas = byId('qr-canvas');
+
+function renderTheme() {
+  document.documentElement.dataset.theme = theme;
+  byId('theme').textContent = label(theme === 'dark' ? 'light' : 'dark');
+}
+function renderStatus() {
+  const status = byId('status');
+  status.dataset.error = String(error);
+  status.textContent = message ? label(message) : '';
+}
+function setStatus(key = '', failed = false) {
+  message = key;
+  error = failed;
+  renderStatus();
+}
+function clearResult() {
+  hasResult = false;
+  output.value = '';
+  byId('result').hidden = true;
+  byId('qr-result').hidden = true;
+  canvas.width = canvas.width;
+  setStatus();
+}
+function normalizeSearch(value) {
+  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+function renderCatalog() {
+  const query = normalizeSearch(search.value.trim()).split(/\s+/);
+  const matching = tools.filter(([, group, , title, description]) => {
+    const haystack = normalizeSearch([...title, ...description].join(' '));
+    return (category === 'all' || group === category) && query.every(term => haystack.includes(term));
+  });
+  byId('category-title').textContent = tr(categories.find(([key]) => key === category)[2]);
+  byId('count').textContent = matching.length + ' ' + tr(matching.length === 1 ? ['outil', 'tool'] : ['outils', 'tools']);
+  byId('empty').hidden = matching.length !== 0;
+  byId('cards').replaceChildren(...matching.map(tool => {
+    const [id, , icon, title, description] = tool;
+    const card = element('button', {className: 'card', type: 'button', id: 'card-' + id});
+    const copy = element('span');
+    copy.append(element('strong', {textContent: tr(title)}), element('small', {textContent: tr(description)}));
+    card.append(decorate('span', 'icon', icon), copy, decorate('span', 'arrow', '↗'));
+    card.addEventListener('click', () => openTool(tool));
+    return card;
+  }));
+}
+function displayCatalog(restoreFocus = false) {
+  activeTool = null;
+  byId('fields').replaceChildren();
+  clearResult();
+  byId('workspace').hidden = true;
+  byId('catalog').hidden = false;
+  renderCatalog();
+  if (restoreFocus) (byId('card-' + lastCard) || search).focus();
+}
+function renderNavigation() {
+  const nav = byId('categories');
+  nav.setAttribute('aria-label', label('categories'));
+  nav.replaceChildren(...categories.map(([id, icon, title]) => {
+    const button = element('button', {type: 'button'});
+    button.append(decorate('span', '', icon), document.createTextNode(tr(title)));
+    button.setAttribute('aria-pressed', String(category === id && !activeTool));
+    button.addEventListener('click', () => {
+      category = id;
+      search.value = '';
+      displayCatalog();
+      Array.from(nav.children).forEach((item, index) => item.setAttribute('aria-pressed', String(categories[index][0] === category)));
+    });
+    return button;
+  }));
+}
+function readFields() {
+  return Object.fromEntries(new FormData(form));
+}
+function renderFields(previous = {}) {
+  const [id, , , title, description, fields] = activeTool;
+  byId('tool-title').textContent = tr(title);
+  byId('tool-description').textContent = tr(description);
+  byId('reset').hidden = !fields.length;
+  byId('fields').hidden = !fields.length;
+  byId('fields').replaceChildren(...fields.map(([name, type, title, choices]) => {
+    const wrapper = element('label', {className: 'field' + (type === 'textarea' ? ' wide' : '')});
+    let control;
+    if (type === 'textarea') control = element('textarea', {spellcheck: activeTool[1] === 'text', maxLength: 200000});
+    else if (type === 'select') {
+      control = element('select');
+      control.replaceChildren(...choices.map(([value, name]) => element('option', {value, textContent: tr(name)})));
+      if (name === 'from' && id === 'length') control.value = 'm';
+      if (name === 'to') control.value = id === 'length' ? 'km' : 'F';
+    } else {
+      control = element('input', {type: type === 'date' ? 'date' : 'text', required: true});
+      if (type === 'decimal') control.inputMode = 'decimal';
+    }
+    control.name = name;
+    control.autocomplete = 'off';
+    if (Object.hasOwn(previous, name)) control.value = previous[name];
+    wrapper.append(element('span', {textContent: tr(title)}), control);
+    return wrapper;
+  }));
+}
+function openTool(tool) {
+  activeTool = tool;
+  lastCard = tool[0];
+  clearResult();
+  byId('catalog').hidden = true;
+  byId('workspace').hidden = false;
+  renderFields();
+  renderNavigation();
+  byId('tool-title').focus();
+  window.scrollTo(0, 0);
+}
+function drawQr(matrix) {
+  const scale = 8;
+  const margin = 4;
+  canvas.width = canvas.height = (matrix.length + 2 * margin) * scale;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#000';
+  matrix.forEach((line, row) => line.forEach((dark, column) => {
+    if (dark) context.fillRect((column + margin) * scale, (row + margin) * scale, scale, scale);
+  }));
+  byId('qr-result').hidden = false;
+}
+function runTool() {
+  clearResult();
+  try {
+    const result = calculate(activeTool[0], readFields());
+    if (activeTool[0] === 'qr') drawQr(result);
+    else {
+      output.value = result;
+      byId('result').hidden = false;
+    }
+    hasResult = true;
+    setStatus('done');
+  } catch (failure) {
+    setStatus(Object.hasOwn(words, failure.message) ? failure.message : 'invalid', true);
+  }
+}
+function renderLanguage() {
+  document.documentElement.lang = localeCode();
+  document.querySelectorAll('[data-label]').forEach(node => { node.textContent = label(node.dataset.label); });
+  search.placeholder = label('search') + '…';
+  search.setAttribute('aria-label', label('search'));
+  canvas.setAttribute('aria-label', label('qrImage'));
+  const language = byId('language');
+  language.textContent = tr(['English', 'Français']);
+  language.lang = tr(['en', 'fr']);
+  renderTheme();
+  renderNavigation();
+  renderCatalog();
+  if (activeTool) {
+    renderFields(readFields());
+    if (hasResult && activeTool[0] !== 'uuid' && activeTool[0] !== 'qr') runTool();
+    else renderStatus();
+  }
+}
+form.noValidate = true;
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!form.checkValidity()) {
+    clearResult();
+    setStatus('missing', true);
+    form.querySelector(':invalid')?.focus();
+  } else runTool();
+});
+form.addEventListener('input', clearResult);
+byId('reset').addEventListener('click', () => {
+  renderFields();
+  clearResult();
+  byId('fields').querySelector('input, textarea, select')?.focus();
+});
+byId('back').addEventListener('click', () => {
+  displayCatalog(true);
+  renderNavigation();
+});
+byId('copy').addEventListener('click', async () => {
+  const result = output.value;
+  let status = 'copied';
+  try {
+    await navigator.clipboard.writeText(result);
+  } catch {
+    status = 'manual';
+  }
+  if (!hasResult || output.value !== result || byId('result').hidden) return;
+  if (status === 'manual') {
+    output.focus();
+    output.select();
+  }
+  setStatus(status);
+});
+byId('download').addEventListener('click', () => {
+  const link = element('a', {download: 'quicktools-qr.png', href: canvas.toDataURL('image/png')});
+  link.click();
+});
+byId('language').addEventListener('click', () => {
+  locale = 1 - locale;
+  preference('lang', localeCode());
+  renderLanguage();
+});
+byId('theme').addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  preference('theme', theme);
+  renderTheme();
+});
+search.addEventListener('input', renderCatalog);
+renderLanguage();
 </script>
 </body>
 </html>
